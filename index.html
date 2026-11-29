@@ -393,8 +393,8 @@
 #ecoNav .en-g a.pr{color:#ffd37f}
 #ecoNav .en-s{margin-top:8px;font-size:12px;color:#cfe0ff;line-height:1.8}
 #ecoNav .en-s a{color:#7fe3ff}</style>
-<span class="en-t">🧭 セキュリティのアプリ（5ページ）を行き来</span>
-<div class="en-row"><span class="en-i here" aria-current="page"><b>🛰 司令塔</b><small>いまここ</small></span><a class="en-i" href="./whitehacker-lab/"><b>🎓 入門ラボ</b><small>whitehacker-lab</small></a><a class="en-i" href="https://norinori-jan.github.io/crypto-vault/lab.html"><b>🔬 VAULT LAB</b><small>crypto-vault（学習）</small></a><a class="en-i" href="https://norinori-jan.github.io/crypto-vault/"><b>🔐 金庫</b><small>crypto-vault（現行）</small></a><a class="en-i" href="https://kagi-web.pages.dev/"><b>🗝 KAGI</b><small>メイン金庫（移行先）</small></a></div>
+<span class="en-t">迷ったら、目的を1つ選ぶ</span>
+<div class="en-row"><span class="en-i here" aria-current="page"><b>🛰 司令塔</b><small>いまここ</small></span><a class="en-i" href="https://kagi-web.pages.dev/"><b>🗝 メイン金庫</b><small>KAGI・本番</small></a><a class="en-i" href="https://norinori-jan.github.io/crypto-vault/lab.html"><b>🔬 学習ラボ</b><small>暗号・攻撃</small></a><a class="en-i" href="https://norinori-jan.github.io/table-pad/"><b>▦ 関連ツール</b><small>table-pad</small></a><a class="en-i" href="./whitehacker-lab/"><b>🎓 入門ラボ</b><small>whitehacker-lab</small></a></div>
 <details><summary>使い分けガイド：この場合はここを見る／練習はここ</summary>
 <div class="en-g"><span class="h">こんな時は…</span><span class="h">📖 見る</span><span class="h">🧪 練習</span><span class="q">SQLi・XSS・CSRF・ハッシュ（攻撃の仕組み）</span><a href="./whitehacker-lab/#t=sqli">入門ラボ</a><a class="pr" href="https://norinori-jan.github.io/crypto-vault/lab.html#attack">VAULT LAB</a><span class="q">暗号化・鍵・乱数（AES, PBKDF2, ECDH）</span><a href="./whitehacker-lab/#t=aes">入門ラボ</a><a class="pr" href="https://norinori-jan.github.io/crypto-vault/lab.html#crypto">VAULT LAB</a><span class="q">JWT・HTTPヘッダー・Cookie（通信を読む）</span><a href="./whitehacker-lab/#t=http">入門ラボ</a><a class="pr" href="https://norinori-jan.github.io/crypto-vault/lab.html#packet">VAULT LAB</a><span class="q">CTF（謎解きで腕試し）</span><a href="./whitehacker-lab/#m=ctf">入門ラボ</a><a class="pr" href="https://norinori-jan.github.io/crypto-vault/lab.html#ctf">VAULT LAB</a><span class="q">脅威の洗い出し（STRIDE）</span><a href="./whitehacker-lab/#m=stride">入門ラボ</a><a class="pr" href="https://norinori-jan.github.io/crypto-vault/lab.html#threat">VAULT LAB</a></div><div class="en-s">📈 進み具合・脆弱性ニュース → <a href="https://norinori-jan.github.io/security-hub/">🛰 司令塔</a><br>🗝 パスワード管理のメイン → <a href="https://kagi-web.pages.dev/">KAGI</a>（メールで本人確認・暗号化バックアップ・クラウド同期）<br>🔐 今まで使っている <a href="https://norinori-jan.github.io/crypto-vault/">金庫</a> のデータは、KAGIの「旧金庫から取り込む」で移せます（学習とは別・毎日使う本番）</div><div class="en-flow"><b>使い分け</b><br>① <b>📖 入門ラボ</b>で意味と図解を読む（やさしい説明）<br>② <b>🧪 VAULT LAB</b>で本物に近い実験をする（より本格的）<br>③ <b>🛰 司令塔</b>で進み具合を確認（入門ラボの進み具合が届く／VAULT LABは別記録）<br>🔐 金庫は学習と<b>独立</b>。練習データは入りません。</div>
 </details></div>
@@ -411,18 +411,27 @@
 
 <main>
 
-  <!-- ロールバー -->
-  <div class="role-bar">
-    <div class="role-left">
-      <span class="role-icon">🛡️</span>
-      アクセスモード
-      <span class="role-badge badge-owner" id="role-badge">OWNER</span>
+  <!-- 最初に目的を選ぶ、シンプルな入口 -->
+  <div class="section-title">まず、目的を選ぶ</div>
+  <div class="app-grid">
+    <div class="app-card hub">
+      <div class="app-icon">🗝</div>
+      <div class="app-name">パスワードを使う</div>
+      <div class="app-desc"><b>KAGI</b>が唯一の本番金庫です。新規保存・同期・バックアップはこちら。</div>
+      <a class="app-link" href="https://kagi-web.pages.dev/" target="_blank">→ メイン金庫を開く</a>
     </div>
-    <select class="role-sel" id="role-sel" onchange="setRole(this.value)">
-      <option value="owner">オーナー</option>
-      <option value="family">家族（学習）</option>
-      <option value="guest">ゲスト</option>
-    </select>
+    <div class="app-card">
+      <div class="app-icon">🔬</div>
+      <div class="app-name">暗号・攻撃を学ぶ</div>
+      <div class="app-desc"><b>crypto-vault LAB</b>と入門ラボで、実験と学習を分けて行います。</div>
+      <a class="app-link" href="https://norinori-jan.github.io/crypto-vault/lab.html" target="_blank">→ 学習ラボを開く</a>
+    </div>
+    <div class="app-card">
+      <div class="app-icon">▦</div>
+      <div class="app-name">表・情報を整理する</div>
+      <div class="app-desc"><b>table-pad</b>は金庫ではなく、表・メモ・業務情報の整理ツールです。</div>
+      <a class="app-link" href="https://norinori-jan.github.io/table-pad/" target="_blank">→ table-padを開く</a>
+    </div>
   </div>
 
   <!-- STATS -->
@@ -447,7 +456,7 @@
 
   <!-- 金庫の健康診断（件数だけ。パスワードの中身は受け取りません） -->
   <div class="section-title">🔐 金庫の健康診断（件数だけ）</div>
-  <div class="app-card" id="vault-health" style="margin-bottom:14px"><div class="app-desc">まだ診断していません。金庫の「🚨 緊急」→「🔎 調べる」を押すと、ここに件数が出ます。</div><a class="app-link" href="https://norinori-jan.github.io/crypto-vault/#incident" target="_blank">→ 金庫で調べる</a></div>
+  <div class="app-card" id="vault-health" style="margin-bottom:14px"><div class="app-desc">まだ診断していません。旧crypto-vaultで確認し、現在の本番保存はKAGIメイン金庫で行います。</div><a class="app-link" href="https://norinori-jan.github.io/crypto-vault/#incident" target="_blank">→ 旧金庫で診断する</a></div>
   <div class="section-title">🛡 個人情報ガード（守りの進み具合）</div>
   <div class="app-card" id="leak-shield" style="margin-bottom:14px"><div class="app-desc">まだ始めていません。「個人情報ガード」で、★最優先から1日1つずつチェックしましょう。</div><a class="app-link" href="./leak-shield/" target="_blank">→ 個人情報ガードを開く</a></div>
 
@@ -455,9 +464,9 @@
   <div class="section-title">どれを使う？</div>
   <div class="app-grid">
     <div class="app-card"><div class="app-icon">🔐</div><div class="app-name">パスワードを守りたい</div>
-      <div class="app-desc">→ <b>crypto-vault の金庫</b>。マスターパスワード1つで、ID・パスワード・秘密のメモを暗号化して保管。普段使いはこれだけ。</div></div>
+      <div class="app-desc">→ <b>KAGIメイン金庫</b>。普段の保存・検索・同期・バックアップはここだけ。</div></div>
     <div class="app-card"><div class="app-icon">🎓</div><div class="app-name">しくみを学びたい</div>
-      <div class="app-desc">→ <b>crypto-vault の学習(lab)</b>で暗号・攻撃を体験し、<b>whitehacker-lab</b> で攻撃シミュレーター・CTF・STRIDE を深掘り。</div></div>
+      <div class="app-desc">→ <b>crypto-vault LAB</b>で暗号・攻撃を体験し、<b>whitehacker-lab</b>で基礎とCTFを深掘り。</div></div>
     <div class="app-card hub"><div class="app-icon">⬡</div><div class="app-name">進み具合を見たい</div>
       <div class="app-desc">→ <b>この security-hub</b>。学習の進捗・アンロック・イベントログだけを集めた司令塔（金庫の中身は一切読みません）。</div></div>
   </div>
@@ -488,13 +497,13 @@
     <div class="app-card">
       <div class="app-icon">🔐</div>
       <div class="app-name">crypto-vault</div>
-      <div class="app-desc"><b>金庫</b>（index）＝ パスワード・秘密のメモを AES-256-GCM で保管（普段使い）。<b>学習</b>（lab）＝ 攻撃・暗号・CTF の学習ページ。スキルの進み具合に応じて機能がアンロックされる。金庫と学習は別ページ・別データ。</div>
+      <div class="app-desc"><b>旧金庫＋移行元</b>と、暗号・攻撃の<b>学習LAB</b>。新しい本番保存には使わず、旧データの移行に利用します。</div>
       <div class="app-status">
         <span class="status-dot s-idle" id="vault-dot"></span>
         <span style="font-size:11px" id="vault-status-text">確認中...</span>
       </div>
-      <button class="app-link" id="vault-btn" onclick="openVault()">→ 金庫を開く</button>
-      <button class="app-link" id="lab-btn" onclick="openLab()" style="margin-top:6px">→ 学習(lab)を開く</button>
+      <button class="app-link" id="vault-btn" onclick="openVault()">→ 旧データを移行</button>
+      <button class="app-link" id="lab-btn" onclick="openLab()" style="margin-top:6px">→ 学習LABを開く</button>
     </div>
   </div>
 
@@ -520,6 +529,10 @@
   <a href="https://github.com/norinori-jan/whitehacker-lab"  target="_blank">whitehacker-lab</a>
   &nbsp;·&nbsp;
   <a href="https://github.com/norinori-jan/crypto-vault"     target="_blank">crypto-vault</a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/norinori-jan/kagi-vault"       target="_blank">kagi-vault</a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/norinori-jan/table-pad"        target="_blank">table-pad</a>
   &nbsp;&nbsp;|&nbsp;&nbsp;
   LocalStorage bridge で接続中
 </footer>
@@ -578,12 +591,7 @@ function setRole(val) {
 }
 
 function openVault() {
-  const role = localStorage.getItem('sessionRole') || 'owner';
-  const url =
-    role === 'guest'  ? 'https://norinori-jan.github.io/crypto-vault/lab.html#ctf'   :
-    role === 'family' ? 'https://norinori-jan.github.io/crypto-vault/lab.html#learn' :
-                        'https://norinori-jan.github.io/crypto-vault/';
-  window.open(url, '_blank');
+  window.open('https://norinori-jan.github.io/crypto-vault/', '_blank');
 }
 function openLab() {
   window.open('https://norinori-jan.github.io/crypto-vault/lab.html', '_blank');
@@ -734,7 +742,7 @@ function renderVaultHealth(){
   const c=(n,l,warn)=>'<div style="flex:1;min-width:70px;text-align:center"><div style="font-size:24px;font-weight:800;color:'+(warn&&n>0?'#ff4466':'#00ff88')+'">'+n+'</div><div style="font-size:11px;color:#8a8ab0">'+l+'</div></div>';
   el.innerHTML='<div style="display:flex;gap:6px;flex-wrap:wrap">'+c(h.total,'登録',false)+c(h.leaked,'漏洩あり',true)+c(h.reuse,'使い回し',true)+c(h.weak,'短い',true)+'</div>'
    +'<div class="app-desc" style="margin-top:8px">最後に調べた日：'+new Date(h.t).toLocaleDateString('ja-JP')+'（'+(days===0?'今日':days+'日前')+'）'+(old?' ⚠ 30日以上たっています。もう一度調べましょう。':'')+(bad?' ⚠ 危ないものがあります。金庫の「アカウント見直し」で上から直してください。':' ✓ 今のところ問題なし')+'</div>'
-   +'<a class="app-link" href="https://norinori-jan.github.io/crypto-vault/#incident" target="_blank">→ 金庫で調べ直す</a>';
+   +'<a class="app-link" href="https://kagi-web.pages.dev/" target="_blank">→ KAGIメイン金庫を開く</a>';
 }
 function renderLeakShield(){
   const el=document.getElementById('leak-shield');if(!el)return;
