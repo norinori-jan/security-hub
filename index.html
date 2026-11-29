@@ -366,6 +366,58 @@
       .unlock-grid { grid-template-columns: 1fr; }
       .stat-val    { font-size: 24px; }
     }
+
+    /* iPhone / outdoor readability overrides */
+    :root {
+      --primary:#66ff99;
+      --accent:#72d6ff;
+      --warning:#ffd166;
+      --surface:#151d33;
+      --border:#52658a;
+      --text:#ffffff;
+      --muted:#c0cada;
+    }
+    body { background:#090f20; font-size:16px; line-height:1.65; }
+    body::before { display:none; }
+    header { background:#090f20; box-shadow:none; border-bottom:2px solid var(--accent); }
+    main { padding-top:18px; }
+    .section-title { color:#b9eaff; font-size:15px; line-height:1.4; border-bottom:1px solid #52658a; }
+    .app-card, .stat-card, .skill-item, .unlock-item, .event-log {
+      background:#151d33; border:1px solid #52658a; box-shadow:none;
+    }
+    .app-desc, .stat-lbl, .skill-score, .unlock-src, .event-ts, .log-empty, .bridge-status {
+      color:#c0cada; font-size:13px;
+    }
+    .app-name { color:#66ff99; font-size:16px; }
+    .app-card.hub .app-name { color:#72d6ff; }
+    .app-link, button.app-link {
+      min-height:44px; display:inline-flex; align-items:center; justify-content:center;
+      font-size:13px; border-width:2px; padding:9px 14px;
+    }
+    .stat-val { text-shadow:none; }
+    .text-action-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:12px 0 20px; }
+    .text-action { min-height:92px; display:flex; flex-direction:column; justify-content:center;
+      background:#17233d; border:2px solid #64789e; border-radius:12px; color:#fff;
+      text-decoration:none; padding:12px; font-size:14px; line-height:1.45; }
+    .text-action strong { color:#72d6ff; font-size:16px; }
+    .text-action.danger { border-color:#ff8f9c; }
+    .text-action.danger strong { color:#ffadb5; }
+    .guide-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+    .guide-card { background:#151d33; border:1px solid #52658a; border-radius:12px; padding:16px; }
+    .guide-card h3 { color:#fff; font-size:16px; margin-bottom:8px; }
+    .guide-card p, .guide-card li { color:#d3daea; font-size:14px; line-height:1.75; }
+    .guide-card ol, .guide-card ul { padding-left:20px; }
+    .check-row { display:flex; gap:10px; align-items:flex-start; min-height:44px; padding:8px 0; color:#fff; font-size:14px; }
+    .check-row input { width:22px; height:22px; flex:none; margin-top:2px; accent-color:#66ff99; }
+    .progress-line { color:#b9eaff; font-size:13px; margin:8px 0; }
+    @media (max-width:768px) {
+      .text-action-grid { grid-template-columns:repeat(2,1fr); }
+      .guide-grid { grid-template-columns:1fr; }
+    }
+    @media (max-width:480px) {
+      .text-action-grid { grid-template-columns:1fr; }
+      .text-action { min-height:76px; }
+    }
   </style>
 </head>
 <body>
@@ -395,6 +447,7 @@
 #ecoNav .en-s a{color:#7fe3ff}</style>
 <span class="en-t">迷ったら、目的を1つ選ぶ</span>
 <div class="en-row"><span class="en-i here" aria-current="page"><b>🛰 司令塔</b><small>いまここ</small></span><a class="en-i" href="https://kagi-web.pages.dev/"><b>🗝 メイン金庫</b><small>KAGI・本番</small></a><a class="en-i" href="https://norinori-jan.github.io/crypto-vault/lab.html"><b>🔬 学習ラボ</b><small>暗号・攻撃</small></a><a class="en-i" href="https://norinori-jan.github.io/table-pad/"><b>▦ 関連ツール</b><small>table-pad</small></a><a class="en-i" href="./whitehacker-lab/"><b>🎓 入門ラボ</b><small>whitehacker-lab</small></a></div>
+<a class="en-i" href="#emergency" style="margin-top:6px;background:#541d29;border-color:#ff8f9c;color:#fff"><b>🚨 緊急対応</b><small>ウイルス・乗っ取り・フィッシング</small></a>
 <details><summary>使い分けガイド：この場合はここを見る／練習はここ</summary>
 <div class="en-g"><span class="h">こんな時は…</span><span class="h">📖 見る</span><span class="h">🧪 練習</span><span class="q">SQLi・XSS・CSRF・ハッシュ（攻撃の仕組み）</span><a href="./whitehacker-lab/#t=sqli">入門ラボ</a><a class="pr" href="https://norinori-jan.github.io/crypto-vault/lab.html#attack">VAULT LAB</a><span class="q">暗号化・鍵・乱数（AES, PBKDF2, ECDH）</span><a href="./whitehacker-lab/#t=aes">入門ラボ</a><a class="pr" href="https://norinori-jan.github.io/crypto-vault/lab.html#crypto">VAULT LAB</a><span class="q">JWT・HTTPヘッダー・Cookie（通信を読む）</span><a href="./whitehacker-lab/#t=http">入門ラボ</a><a class="pr" href="https://norinori-jan.github.io/crypto-vault/lab.html#packet">VAULT LAB</a><span class="q">CTF（謎解きで腕試し）</span><a href="./whitehacker-lab/#m=ctf">入門ラボ</a><a class="pr" href="https://norinori-jan.github.io/crypto-vault/lab.html#ctf">VAULT LAB</a><span class="q">脅威の洗い出し（STRIDE）</span><a href="./whitehacker-lab/#m=stride">入門ラボ</a><a class="pr" href="https://norinori-jan.github.io/crypto-vault/lab.html#threat">VAULT LAB</a></div><div class="en-s">📈 進み具合・脆弱性ニュース → <a href="https://norinori-jan.github.io/security-hub/">🛰 司令塔</a><br>🗝 パスワード管理のメイン → <a href="https://kagi-web.pages.dev/">KAGI</a>（メールで本人確認・暗号化バックアップ・クラウド同期）<br>🔐 今まで使っている <a href="https://norinori-jan.github.io/crypto-vault/">金庫</a> のデータは、KAGIの「旧金庫から取り込む」で移せます（学習とは別・毎日使う本番）</div><div class="en-flow"><b>使い分け</b><br>① <b>📖 入門ラボ</b>で意味と図解を読む（やさしい説明）<br>② <b>🧪 VAULT LAB</b>で本物に近い実験をする（より本格的）<br>③ <b>🛰 司令塔</b>で進み具合を確認（入門ラボの進み具合が届く／VAULT LABは別記録）<br>🔐 金庫は学習と<b>独立</b>。練習データは入りません。</div>
 </details></div>
@@ -433,6 +486,100 @@
       <a class="app-link" href="https://norinori-jan.github.io/table-pad/" target="_blank">→ table-padを開く</a>
     </div>
   </div>
+
+  <div class="text-action-grid" aria-label="今すぐできる操作">
+    <a class="text-action" href="https://kagi-web.pages.dev/" target="_blank"><strong>🗝 メイン金庫</strong><span>KAGIを開く・項目を確認</span></a>
+    <a class="text-action danger" href="#emergency"><strong>🚨 緊急対応</strong><span>不正アクセスを疑ったら最初から</span></a>
+    <a class="text-action" href="#today-learning"><strong>🎓 今日の学習</strong><span>iPhone防衛を設定しながら確認</span></a>
+    <a class="text-action" href="#kagi-backup"><strong>💾 バックアップ</strong><span>KAGIの保存先・頻度を確認</span></a>
+  </div>
+
+  <section id="kagi-backup" class="guide-grid" aria-label="KAGIバックアップガイド">
+    <div class="guide-card">
+      <h3>💾 KAGIバックアップ保存ガイド</h3>
+      <p><b>推奨頻度：</b>項目を追加・編集・削除した直後に保存。最低でも週1回。</p>
+      <ol>
+        <li><b>1 iPhone：</b><span>「ファイルに保存」→ iCloud Drive/KAGI-Backup/</span></li>
+        <li><b>2 別媒体：</b><span>暗号化済みJSONをPC・USB・別クラウドにも二重保管</span></li>
+      </ol>
+      <p>暗号化済みJSONはマスターパスワードなしでは開けません。マスターパスワードは紙や別の管理手段で保管し、バックアップと同じ場所に平文で置かないでください。</p>
+      <a class="app-link" href="https://kagi-web.pages.dev/" target="_blank">→ バックアップ画面を開く</a>
+    </div>
+    <div class="guide-card">
+      <h3>✅ バックアップ確認</h3>
+      <div id="backup-check-progress" class="progress-line">完了 0 / 4</div>
+      <label class="check-row"><input type="checkbox" data-check="backup" value="save">暗号化バックアップを保存した</label>
+      <label class="check-row"><input type="checkbox" data-check="backup" value="icloud">iCloud Drive/KAGI-Backup/に置いた</label>
+      <label class="check-row"><input type="checkbox" data-check="backup" value="second">別媒体にも同じファイルを保管した</label>
+      <label class="check-row"><input type="checkbox" data-check="backup" value="master">マスターパスワードはバックアップと別管理にした</label>
+    </div>
+  </section>
+
+  <section id="emergency" class="guide-card" style="margin-bottom:16px" aria-label="緊急対応フロー">
+    <h3>🚨 ウイルス・フィッシング・不正アクセス・SIM乗っ取り 緊急フロー</h3>
+    <p class="progress-line" id="emergency-progress">完了 0 / 16</p>
+    <div class="guide-grid">
+      <div>
+        <h3>Step 1：遮断・隔離</h3>
+        <label class="check-row"><input type="checkbox" data-check="emergency" value="airplane">機内モードにする</label>
+        <label class="check-row"><input type="checkbox" data-check="emergency" value="wifi">Wi-Fi・Bluetoothをオフにする</label>
+        <label class="check-row"><input type="checkbox" data-check="emergency" value="profiles">設定 ＞ 一般 ＞ VPNとデバイス管理で怪しい構成プロファイルを確認する</label>
+        <label class="check-row"><input type="checkbox" data-check="emergency" value="device">怪しいアプリを削除し、端末を再起動する</label>
+      </div>
+      <div>
+        <h3>Step 2：重要アカウントを保護（別端末推奨）</h3>
+        <label class="check-row"><input type="checkbox" data-check="emergency" value="apple">Apple Accountのパスワードと2ファクタ認証を確認する</label>
+        <label class="check-row"><input type="checkbox" data-check="emergency" value="google">Googleのパスワードと不審な端末を確認する</label>
+        <label class="check-row"><input type="checkbox" data-check="emergency" value="mail">メインメールを別端末から保護する</label>
+        <label class="check-row"><input type="checkbox" data-check="emergency" value="carrier">携帯キャリアでSIM・アカウント・サインインを確認する</label>
+      </div>
+      <div>
+        <h3>Step 3：金庫とパスワードを点検</h3>
+        <label class="check-row"><input type="checkbox" data-check="emergency" value="kagi">影響アカウントをKAGIで特定する</label>
+        <label class="check-row"><input type="checkbox" data-check="emergency" value="oldvault">旧crypto-vaultの漏洩・使い回しも確認する</label>
+        <label class="check-row"><input type="checkbox" data-check="emergency" value="unique">影響アカウントを16文字以上の個別パスワードへ変更する</label>
+        <label class="check-row"><input type="checkbox" data-check="emergency" value="backup-now">変更後にKAGIの暗号化バックアップを保存する</label>
+      </div>
+      <div>
+        <h3>Step 4：金銭被害と公的窓口</h3>
+        <label class="check-row"><input type="checkbox" data-check="emergency" value="bank">クレカ・銀行・決済の利用明細と不正利用を確認する</label>
+        <label class="check-row"><input type="checkbox" data-check="emergency" value="stop">不正利用が疑われるカード・口座を停止連絡する</label>
+        <label class="check-row"><input type="checkbox" data-check="emergency" value="hotlines">警察相談専用電話#9110・消費者ホットライン188・IPA相談窓口を確認する</label>
+        <label class="check-row"><input type="checkbox" data-check="emergency" value="evidence">発見時刻・通知・取引・連絡先を時系列で証拠メモする</label>
+      </div>
+    </div>
+  </section>
+
+  <section id="today-learning" class="guide-card" style="margin-bottom:16px" aria-label="iPhone Apple security learning">
+    <h3>📱 iPhone × Apple セキュリティ実践チェック</h3>
+    <p class="progress-line" id="iphone-progress">完了 0 / 6</p>
+    <div class="guide-grid">
+      <div class="guide-card">
+        <h3>盗難デバイスの保護</h3><p>設定場所：設定 ＞ Face IDとパスコード ＞ 盗難デバイスの保護。パスコードを覗き見された場合でも、Apple Accountや重要設定をFace IDなしでは変更しにくくします。</p>
+        <label class="check-row"><input type="checkbox" data-check="iphone" value="stolen">盗難デバイスの保護を確認・有効化した</label>
+      </div>
+      <div class="guide-card">
+        <h3>Apple Account 2FA・復旧</h3><p>設定 ＞ 名前 ＞ サインインとセキュリティ。2ファクタ認証、復旧用連絡先、復旧キーを確認し、アカウント乗っ取りとロックアウトの両方に備えます。</p>
+        <label class="check-row"><input type="checkbox" data-check="iphone" value="recovery">2FAと復旧用連絡先・復旧キーを確認した</label>
+      </div>
+      <div class="guide-card">
+        <h3>自動更新・緊急セキュリティ対応</h3><p>設定 ＞ 一般 ＞ ソフトウェア・アップデート ＞ 自動アップデート。ゼロデイ脆弱性へのRapid Security Responseを自動適用します。</p>
+        <label class="check-row"><input type="checkbox" data-check="iphone" value="updates">iOSとセキュリティ対応の自動更新を有効化した</label>
+      </div>
+      <div class="guide-card">
+        <h3>ロック画面・通知・SIM PIN</h3><p>ロック画面の通知を必要最低限にし、コントロールセンターを制限します。通信事業者設定でSIM PINまたはeSIM保護を確認し、SIMスワップを防ぎます。</p>
+        <label class="check-row"><input type="checkbox" data-check="iphone" value="lock-sim">通知・コントロールセンター・SIM PINを確認した</label>
+      </div>
+      <div class="guide-card">
+        <h3>Safari・メールのプライバシー</h3><p>Safariの詐欺サイト警告・高度なトラッキング防止、メールのプライバシー保護、必要なら非公開メールを有効化し、追跡ピクセルとフィッシングを抑制します。</p>
+        <label class="check-row"><input type="checkbox" data-check="iphone" value="safari">Safari・メールの詐欺/追跡防御を確認した</label>
+      </div>
+      <div class="guide-card">
+        <h3>パスキーとKAGIの使い分け</h3><p>対応サービスではパスキーを優先し、フィッシング耐性を得ます。一般的なパスワード・復旧情報・使い回し防止はKAGIで管理し、二重に復元できるバックアップを保持します。</p>
+        <label class="check-row"><input type="checkbox" data-check="iphone" value="passkeys">対応サイトでパスキーを試し、KAGIとの役割を確認した</label>
+      </div>
+    </div>
+  </section>
 
   <!-- STATS -->
   <div class="stat-row">
@@ -579,15 +726,6 @@ function getLS(key) {
 function setRole(val) {
   try { localStorage.setItem('sessionRole', val); } catch (_) {}
   renderAll();
-  // iCloud/quick-ref ボタン追加
-  document.querySelectorAll('.sh-actions-bar').forEach(e => e.remove());
-  const bar = document.createElement('div'); bar.className = 'sh-actions-bar';
-  bar.style.cssText = 'position:fixed;bottom:calc(env(safe-area-inset-bottom)+12px);right:16px;display:flex;flex-direction:column;gap:6px;z-index:999;';
-  bar.innerHTML = `
-    <button onclick="saveToiCloud()" style="padding:8px 14px;background:rgba(0,255,65,0.12);border:1px solid rgba(0,255,65,0.3);border-radius:10px;color:#00ff41;font-size:12px;font-weight:600;cursor:pointer;font-family:JetBrains Mono,monospace;">☁ iCloud</button>
-    <button onclick="sendToQuickRef()" style="padding:8px 14px;background:rgba(0,217,255,0.12);border:1px solid rgba(0,217,255,0.3);border-radius:10px;color:#00d9ff;font-size:12px;font-weight:600;cursor:pointer;font-family:JetBrains Mono,monospace;">📚 quick-ref</button>
-  `;
-  document.body.appendChild(bar);
 }
 
 function openVault() {
@@ -612,9 +750,12 @@ function renderAll() {
   const role = localStorage.getItem('sessionRole') || 'owner';
   const rm   = ROLE_META[role] || ROLE_META.owner;
   const badge = document.getElementById('role-badge');
-  badge.textContent  = rm.label;
-  badge.className    = 'role-badge ' + rm.cls;
-  document.getElementById('role-sel').value = role;
+  if (badge) {
+    badge.textContent = rm.label;
+    badge.className = 'role-badge ' + rm.cls;
+  }
+  const roleSelect = document.getElementById('role-sel');
+  if (roleSelect) roleSelect.value = role;
 
   // vault ステータス
   const vaultUnlocks = bridge ? bridge.listUnlocks().filter(u => u.startsWith('crypto-vault')).length : 0;
@@ -756,6 +897,32 @@ function renderLeakShield(){
 }
 window.addEventListener('secbridge:vault_health_updated',renderVaultHealth);
 document.addEventListener('DOMContentLoaded', () => {
+  const checklistDefs = {
+    backup: { key: 'sh_check_backup_v1', progress: 'backup-check-progress' },
+    emergency: { key: 'sh_check_emergency_v1', progress: 'emergency-progress' },
+    iphone: { key: 'sh_check_iphone_v1', progress: 'iphone-progress' }
+  };
+  document.querySelectorAll('[data-check]').forEach((input) => {
+    const def = checklistDefs[input.dataset.check];
+    if (!def) return;
+    let values = [];
+    try { values = JSON.parse(localStorage.getItem(def.key) || '[]'); } catch (_) {}
+    input.checked = values.includes(input.value);
+    input.addEventListener('change', () => {
+      const checked = Array.from(document.querySelectorAll('[data-check="' + input.dataset.check + '"]:checked')).map((el) => el.value);
+      try { localStorage.setItem(def.key, JSON.stringify(checked)); } catch (_) {}
+      const all = document.querySelectorAll('[data-check="' + input.dataset.check + '"]');
+      const progress = document.getElementById(def.progress);
+      if (progress) progress.textContent = '完了 ' + checked.length + ' / ' + all.length;
+    });
+  });
+  Object.entries(checklistDefs).forEach(([name, def]) => {
+    const all = document.querySelectorAll('[data-check="' + name + '"]');
+    let checked = [];
+    try { checked = JSON.parse(localStorage.getItem(def.key) || '[]'); } catch (_) {}
+    const progress = document.getElementById(def.progress);
+    if (progress) progress.textContent = '完了 ' + checked.length + ' / ' + all.length;
+  });
   renderAll();renderVaultHealth();renderLeakShield();
   // iCloud/quick-ref ボタン追加
   document.querySelectorAll('.sh-actions-bar').forEach(e => e.remove());
