@@ -180,16 +180,6 @@ function r4(){
  renderGuardList();
 }
 function bindGuard(){
- const unlock=$('guardUnlock');
- if(unlock)unlock.onclick=async()=>{const pass=$('guardPass').value;try{
-   if(guardEnvelope()){
-     const e=guardEnvelope();const salt=guardBytes(e.salt),key=await guardDerive(pass,salt);
-     const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:guardBytes(e.iv)},key,guardBytes(e.ct));
-     const list=JSON.parse(guardDecoder.decode(clear));if(!Array.isArray(list))throw Error('連絡先データが不正です');
-     guardKey=key;guardRecords=list;
-   }else await guardCreate(pass);
-   $('guardLocked').hidden=true;$('guardOpen').hidden=false;renderGuardList();$('guardMsg').textContent='開きました';
- }catch(e){$('guardMsg').textContent=e instanceof DOMException?'パスコードが違うか、データが壊れています':(e.message||'開けませんでした')}};
  const lock=$('guardLock');
  if(lock)lock.onclick=()=>{guardKey=null;guardRecords=[];$('guardLocked').hidden=false;$('guardOpen').hidden=true;$('guardPass').value='';$('guardMsg').textContent='ロックしました'};
  ['guardLockTOP','guardTOP'].forEach(id=>{const b=$(id);if(b)b.onclick=()=>{location.href='../'}});
@@ -207,14 +197,28 @@ function bindGuard(){
  if(extract)extract.onclick=()=>{
    const text=$('guardOCRText').value||'';if(!text.trim()){$('guardOCRPreview').innerHTML='<div class="guard-item">画像の文字を貼り付けるか、画像を選択してください。</div>';return}
    const phone=(text.match(/\+?\d[\d -]{7,}\d/)||[])[0]||'';
-   const email=(text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i)||[])[0]||'';
-   const lines=text.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
+   const email=(text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i)||[])[0]||'';
+   const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
    $('guardName').value=$('guardName').value||lines[0]||'';
    if(phone)$('guardPhone').value=phone;
    if(email)$('guardEmail').value=email;
    $('guardOCRPreview').innerHTML='<div class="guard-item"><b>抽出候補を入力欄へ反映しました。</b><div class="note">名前・電話・メール・住所を確認・修正してから保存してください。</div></div>';
  };
 }
+$('v4').addEventListener('click',async e=>{
+ const unlock=e.target.closest('#guardUnlock');
+ if(!unlock)return;
+ const pass=$('guardPass').value;
+ try{
+  if(guardEnvelope()){
+   const enc=guardEnvelope(),salt=guardBytes(enc.salt),key=await guardDerive(pass,salt);
+   const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:guardBytes(enc.iv)},key,guardBytes(enc.ct));
+   const list=JSON.parse(guardDecoder.decode(clear));if(!Array.isArray(list))throw Error('連絡先データが不正です');
+   guardKey=key;guardRecords=list;
+  }else await guardCreate(pass);
+  $('guardLocked').hidden=true;$('guardOpen').hidden=false;renderGuardList();$('guardMsg').textContent='開きました';
+ }catch(err){$('guardMsg').textContent=err instanceof DOMException?'パスコードが違うか、データが壊れています':(err.message||'開けませんでした')}
+});
 function renderGuardList(){
  const list=$('guardList');if(!list)return;
  list.innerHTML=guardRecords.map((r,i)=>`<div class="guard-item"><b>${esc(r.name||'名前なし')}</b><div class="note">${esc(r.relation||'関係未設定')} / ${esc(r.phone||'-')} / ${esc(r.email||'-')}</div><button class="sm" data-guard-delete="${i}">削除</button></div>`).join('')||'<div class="guard-item">まだ保存されていません。</div>';
