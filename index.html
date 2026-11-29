@@ -515,13 +515,16 @@
 
   <section class="guide-card" aria-label="ネミ語秘匿用語レイヤー">
     <h3>🧬 ネミ語秘匿用語レイヤー</h3>
-    <p>ネミ語は略記・仮名化の層です。暗号方式ではありません。置換表はパスコード由来のAES-GCM鍵で暗号化し、暗号文だけを保存します。</p>
+    <p>ネミ語は難読化・略記・思考ラベルの層です。暗号方式ではありません。秘密やパスワードの保護はKAGI（AES-GCM）へ委ねます。公開済みの旧語彙は採用せず、新しい置換表を用途ごとに切り替えます。</p>
     <div class="guide-grid">
       <div>
+        <label>置換表プロファイル<input id="nemi-profile" autocomplete="off" value="private-v2" maxlength="40"></label>
         <label>元の用語<input id="nemi-real" autocomplete="off" placeholder="秘密語を平文で入力しない運用推奨"></label>
         <label>置換コード<input id="nemi-code" autocomplete="off" placeholder="例：NM01"></label>
         <label>パスコード<input id="nemi-pass" type="password" autocomplete="off" minlength="8"></label>
+        <label>新パスコード（再暗号化時のみ）<input id="nemi-new-pass" type="password" autocomplete="off" minlength="8"></label>
         <button type="button" class="app-link" id="nemi-save">置換表を暗号化保存</button>
+        <button type="button" class="app-link" id="nemi-reencrypt" style="margin-top:8px">パスコード変更で再暗号化</button>
       </div>
       <div>
         <label>置換・テスト文<textarea id="nemi-text" rows="4" placeholder="置換対象の文章"></textarea></label>
@@ -539,7 +542,7 @@
       <h3>💾 KAGIバックアップ保存ガイド</h3>
       <p><b>推奨頻度：</b>項目を追加・編集・削除した直後に保存。最低でも週1回。</p>
       <ol>
-        <li><b>1 iPhone：</b><span>「ファイルに保存」→ iCloud Drive/KAGI-Backup/</span></li>
+        <li><b>1 iPhone：</b><span>「ファイルに保存」→ iCloud Drive/KAGI-BACKUP/</span></li>
         <li><b>2 別媒体：</b><span>暗号化済みJSONをPC・USB・別クラウドにも二重保管</span></li>
       </ol>
       <p>暗号化済みJSONはマスターパスワードなしでは開けません。マスターパスワードは紙や別の管理手段で保管し、バックアップと同じ場所に平文で置かないでください。</p>
@@ -549,7 +552,7 @@
       <h3>✅ バックアップ確認</h3>
       <div id="backup-check-progress" class="progress-line">完了 0 / 4</div>
       <label class="check-row"><input type="checkbox" data-check="backup" value="save">暗号化バックアップを保存した</label>
-      <label class="check-row"><input type="checkbox" data-check="backup" value="icloud">iCloud Drive/KAGI-Backup/に置いた</label>
+      <label class="check-row"><input type="checkbox" data-check="backup" value="icloud">iCloud Drive/KAGI-BACKUP/に置いた</label>
       <label class="check-row"><input type="checkbox" data-check="backup" value="second">別媒体にも同じファイルを保管した</label>
       <label class="check-row"><input type="checkbox" data-check="backup" value="master">マスターパスワードはバックアップと別管理にした</label>
     </div>
@@ -579,7 +582,7 @@
       <ol>
         <li><b>今すぐ：</b>変更をローカル保存し、クラウドへ上書きしない。</li>
         <li><b>クラウドと端末の件数は一致？</b> NO→バックアップを作り、差分を確認してから少ない側へ上書きしない。</li>
-        <li><b>ファイルはある？</b> YES→iCloud Drive/KAGI-Backup/から最新世代を選ぶ。NO→PC/USB/別クラウドの控えを確認。</li>
+        <li><b>ファイルはある？</b> YES→iCloud Drive/KAGI-BACKUP/から最新世代を選ぶ。NO→PC/USB/別クラウドの控えを確認。</li>
       </ol>
       <p><b>次善策：</b>ネットワーク切替・ログイン再認証・別端末からのダウンロードを試す。復号できない場合はマスターパスワードを確認し、推測で上書きしない。</p>
     </div>
@@ -976,6 +979,10 @@ function renderLeakShield(){
 }
 const NemiCore = (() => {
   const STORAGE_KEY = 'sh_nemi_secret_table_v1';
+  const profileKey = (profile) => {
+    const safe = String(profile || 'private-v2').replace(/[^a-zA-Z0-9_-]/g, '').slice(0,40) || 'private-v2';
+    return STORAGE_KEY + '_' + safe;
+  };
   const encoder = new TextEncoder();
   const decoder = new TextDecoder();
   const toB64 = (bytes) => btoa(String.fromCharCode(...bytes));
@@ -1041,10 +1048,10 @@ const NemiCore = (() => {
     const table = await decryptTable(envelope, oldPasscode);
     return encryptTable(table, newPasscode);
   }
-  function saveEncrypted(envelope) { localStorage.setItem(STORAGE_KEY, JSON.stringify(envelope)); }
-  function loadEncrypted() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch (_) { return null; } }
+  function saveEncrypted(envelope, profile = 'private-v2') { localStorage.setItem(profileKey(profile), JSON.stringify(envelope)); }
+  function loadEncrypted(profile = 'private-v2') { try { return JSON.parse(localStorage.getItem(profileKey(profile)) || 'null'); } catch (_) { return null; } }
 
-  return Object.freeze({STORAGE_KEY,validateTable,mask,unmask,encryptTable,decryptTable,reencryptTable,saveEncrypted,loadEncrypted});
+  return Object.freeze({STORAGE_KEY,profileKey,validateTable,mask,unmask,encryptTable,decryptTable,reencryptTable,saveEncrypted,loadEncrypted});
 })();
 if (typeof window !== 'undefined') window.NemiCore = NemiCore;
 
@@ -1114,17 +1121,34 @@ document.addEventListener('DOMContentLoaded', () => {
     const escCandidate=(value)=>String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
     preview.innerHTML=[
       '<div class="guide-card"><h3>抽出候補（保存前に修正）</h3>',
-      `<label class="check-row">サービス名 <input value="${escCandidate(service)}" style="margin-left:8px"></label>`,
-      `<label class="check-row">ユーザーID <input value="${escCandidate(email)}" style="margin-left:8px"></label>`,
-      `<label class="check-row">パスワード候補 <input type="password" value="${escCandidate(password)}" style="margin-left:8px"></label>`,
-      `<label class="check-row">URL <input value="${escCandidate(url)}" style="margin-left:8px"></label>`,
+      `<label class="check-row">サービス名 <input id="shot-service" value="${escCandidate(service)}" style="margin-left:8px"></label>`,
+      `<label class="check-row">ユーザーID <input id="shot-user" value="${escCandidate(email)}" style="margin-left:8px"></label>`,
+      `<label class="check-row">パスワード候補 <input id="shot-password" type="password" value="${escCandidate(password)}" style="margin-left:8px"></label>`,
+      `<label class="check-row">URL <input id="shot-url" value="${escCandidate(url)}" style="margin-left:8px"></label>`,
+      '<button type="button" class="app-link" id="shot-copy-kagi" style="margin-right:8px">KAGI登録内容をコピー</button>',
       '<a class="app-link" href="https://kagi-web.pages.dev/" target="_blank" rel="noopener">修正後にKAGIへ登録</a>',
       '</div>'
     ].join('');
+    document.getElementById('shot-copy-kagi')?.addEventListener('click', async () => {
+      const payload = {
+        service: document.getElementById('shot-service')?.value || '',
+        username: document.getElementById('shot-user')?.value || '',
+        password: document.getElementById('shot-password')?.value || '',
+        url: document.getElementById('shot-url')?.value || ''
+      };
+      try {
+        await navigator.clipboard.writeText(JSON.stringify(payload));
+        preview.querySelector('.guide-card')?.insertAdjacentHTML('beforeend','<div class="progress-line">修正済み内容を端末のクリップボードへコピーしました。共有しないよう注意してください。</div>');
+      } catch (_) {
+        preview.querySelector('.guide-card')?.insertAdjacentHTML('beforeend','<div class="progress-line">コピーできません。各項目を手動でKAGIへ入力してください。</div>');
+      }
+    });
   });
   let nemiTable = null;
   const nemiStatus = document.getElementById('nemi-status');
-  const envelope = NemiCore.loadEncrypted();
+  const profileInput = document.getElementById('nemi-profile');
+  const nemiProfile = () => String(profileInput?.value || 'private-v2').trim() || 'private-v2';
+  const envelope = NemiCore.loadEncrypted(nemiProfile());
   if (envelope) nemiStatus.textContent = '暗号化済み。パスコードで解除が必要です。';
 
   document.getElementById('nemi-save')?.addEventListener('click', async () => {
@@ -1137,7 +1161,7 @@ document.addEventListener('DOMContentLoaded', () => {
       next.push({real,code});
       NemiCore.validateTable(next);
       const encrypted = await NemiCore.encryptTable(next, pass);
-      NemiCore.saveEncrypted(encrypted);
+      NemiCore.saveEncrypted(encrypted, nemiProfile());
       nemiTable = next;
       document.getElementById('nemi-real').value='';
       document.getElementById('nemi-code').value='';
@@ -1145,10 +1169,25 @@ document.addEventListener('DOMContentLoaded', () => {
       nemiStatus.textContent='置換表を暗号化保存しました。平文は保存していません。';
     } catch (error) { nemiStatus.textContent=error.message || '保存に失敗しました'; }
   });
+  document.getElementById('nemi-reencrypt')?.addEventListener('click', async () => {
+    try {
+      const oldPass = document.getElementById('nemi-pass')?.value;
+      const newPass = document.getElementById('nemi-new-pass')?.value;
+      const enc = NemiCore.loadEncrypted(nemiProfile());
+      if (!enc) throw new Error('置換表がありません');
+      if (!newPass || newPass.length < 8) throw new Error('新パスコードは8文字以上にしてください');
+      const renewed = await NemiCore.reencryptTable(enc, oldPass, newPass);
+      NemiCore.saveEncrypted(renewed, nemiProfile());
+      document.getElementById('nemi-pass').value='';
+      document.getElementById('nemi-new-pass').value='';
+      nemiTable = null;
+      nemiStatus.textContent='置換表を新パスコードで再暗号化しました。';
+    } catch (error) { nemiStatus.textContent=error.message || '再暗号化に失敗しました'; }
+  });
   document.getElementById('nemi-mask')?.addEventListener('click', async () => {
     try {
       if (!nemiTable) {
-        const enc = NemiCore.loadEncrypted();
+        const enc = NemiCore.loadEncrypted(nemiProfile());
         if (!enc) throw new Error('置換表がありません');
         const pass = document.getElementById('nemi-pass')?.value;
         nemiTable = await NemiCore.decryptTable(enc, pass);
@@ -1160,7 +1199,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('nemi-unmask')?.addEventListener('click', async () => {
     try {
       if (!nemiTable) {
-        const enc = NemiCore.loadEncrypted();
+        const enc = NemiCore.loadEncrypted(nemiProfile());
         if (!enc) throw new Error('置換表がありません');
         const pass = document.getElementById('nemi-pass')?.value;
         nemiTable = await NemiCore.decryptTable(enc, pass);
