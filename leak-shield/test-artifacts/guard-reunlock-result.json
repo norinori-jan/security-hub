@@ -1,0 +1,16 @@
+{
+  "errors": [],
+  "saved": "Dummy Name関係未設定 / 000-0000-0000 / -削除",
+  "locked": {
+    "lockedHidden": false,
+    "openHidden": true
+  },
+  "functionType": "function",
+  "reopened": {
+    "lockedHidden": true,
+    "openHidden": false,
+    "list": "Dummy Name関係未設定 / 000-0000-0000 / -削除"
+  },
+  "reopenMsg": "開きました",
+  "wrongMsg": "パスコードが違うか、データが壊れています"
+}
