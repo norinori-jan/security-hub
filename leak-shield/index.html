@@ -158,13 +158,36 @@ function guardB64(u){let s='';for(let i=0;i<u.length;i++)s+=String.fromCharCode(
 function guardBytes(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
 async function guardSave(){if(!guardKey)return false;const iv=crypto.getRandomValues(new Uint8Array(12));const old=guardEnvelope();const salt=old?guardBytes(old.salt):crypto.getRandomValues(new Uint8Array(16));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},guardKey,guardEncoder.encode(JSON.stringify(guardRecords)));try{localStorage.setItem(GUARD_KEY,JSON.stringify({v:1,kdf:'PBKDF2-HMAC-SHA256',iterations:600000,cipher:'AES-256-GCM',salt:guardB64(salt),iv:guardB64(iv),ct:guardB64(new Uint8Array(ct))}))}catch(e){return false}return true}
 function guardEnvelope(){try{return JSON.parse(localStorage.getItem(GUARD_KEY)||'null')}catch(e){return null}}
+async function unlockPersonalGuard(){
+ const pass=$('guardPass')?.value||'',msg=$('guardMsg');
+ if(msg)msg.textContent='処理中';
+ if(pass.length<12){if(msg)msg.textContent='パスコードは12文字以上にしてください';return}
+ try{
+  const enc=guardEnvelope();
+  if(enc){
+   if(enc.v!==1||enc.kdf!=='PBKDF2-HMAC-SHA256'||enc.cipher!=='AES-256-GCM')throw Error('保存形式が対応外です');
+   const salt=guardBytes(enc.salt),key=await guardDerive(pass,salt);
+   const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:guardBytes(enc.iv)},key,guardBytes(enc.ct));
+   const list=JSON.parse(guardDecoder.decode(clear));if(!Array.isArray(list))throw Error('連絡先データが不正です');
+   guardKey=key;guardRecords=list;
+  }else await guardCreate(pass);
+  if($('guardLocked'))$('guardLocked').hidden=true;if($('guardOpen'))$('guardOpen').hidden=false;
+  renderGuardList();if(msg)msg.textContent='開きました';
+ }catch(err){if(msg)msg.textContent=err instanceof DOMException?'パスコードが違うか、データが壊れています':(err.message||'開けませんでした')}
+}
+function lockPersonalGuard(){
+ guardKey=null;guardRecords=[];if($('guardLocked'))$('guardLocked').hidden=false;if($('guardOpen'))$('guardOpen').hidden=true;
+ if($('guardPass'))$('guardPass').value='';if($('guardMsg'))$('guardMsg').textContent='ロックしました';renderGuardList();
+}
+window.unlockPersonalGuard=unlockPersonalGuard;
+window.lockPersonalGuard=lockPersonalGuard;
 async function guardUnlock(pass){const e=guardEnvelope();if(!e)throw Error('保存データがありません');if(e.v!==1||e.kdf!=='PBKDF2-HMAC-SHA256'||e.cipher!=='AES-256-GCM')throw Error('保存形式が対応外です');const salt=guardBytes(e.salt),key=await guardDerive(pass,salt);try{const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:guardBytes(e.iv)},key,guardBytes(e.ct));const list=JSON.parse(guardDecoder.decode(clear));if(!Array.isArray(list))throw Error('連絡先データが不正です');guardKey=key;guardRecords=list}catch(e){throw Error('パスコードが違うか、データが壊れています')}}
 async function guardCreate(pass){if(pass.length<12)throw Error('パスコードは12文字以上にしてください');const salt=crypto.getRandomValues(new Uint8Array(16));guardKey=await guardDerive(pass,salt);guardRecords=[];const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},guardKey,guardEncoder.encode('[]'));localStorage.setItem(GUARD_KEY,JSON.stringify({v:1,kdf:'PBKDF2-HMAC-SHA256',iterations:600000,cipher:'AES-256-GCM',salt:guardB64(salt),iv:guardB64(iv),ct:guardB64(new Uint8Array(ct))}))}
 function guardMask(v){const s=String(v||'');return s.length?'<span>保存済み</span>':''}
 function r4(){
  const e=guardEnvelope();
  $('v4').innerHTML=`<div class="card"><b>🔐 個人情報の暗号化保管</b><div class="note" style="margin-top:8px">連絡先・電話・メール・住所は端末内でAES-256-GCM/PBKDF2により暗号化します。カメラ・画像・貼り付けは外部へ送信しません。</div>
- <div id="guardLocked" ${guardKey?'hidden':''}><label>パスコード（12文字以上）</label><input id="guardPass" type="password" autocomplete="off" minlength="12"><div class="guard-actions" style="margin-top8px"><button id="guardUnlock">${e?'開く':'新しく作る'}</button><button id="guardLockTOP">TOPへ戻る</button></div><div id="guardMsg" class="note"></div></div>
+ <div id="guardLocked" ${guardKey?'hidden':''}><label>パスコード（12文字以上）</label><input id="guardPass" type="password" autocomplete="off" minlength="12"><div class="guard-actions" style="margin-top8px"><button id="guardUnlock" type="button" onclick="unlockPersonalGuard()" data-action="guard-unlock">${e?'開く':'新しく作る'}</button><button id="guardLockTOP">TOPへ戻る</button></div><div id="guardMsg" class="note"></div></div>
  <div id="guardOpen" ${guardKey?'':'hidden'}>
  <div class="guard-grid">
  <div class="guard-row"><label>名前</label><input id="guardName" autocomplete="off"></div>
@@ -174,14 +197,16 @@ function r4(){
  <div class="guard-row"><label>住所</label><input id="guardAddress" autocomplete="street-address"></div>
  <div class="guard-row"><label>メモ</label><textarea id="guardMemo" rows="3"></textarea></div>
  </div>
- <label style="margin-top12px">カメラ/画像から補助入力</label><input id="guardImage" type="file" accept="image/*" capture="environment"><label>画像内の文字を貼り付け（非対応時）</label><textarea id="guardOCRText" rows="4"></textarea><div class="guard-actions"><button id="guardExtract">候補を確認</button><button id="guardSave">暗号化して保存</button><button id="guardLock">ロック</button><button id="guardTOP">TOPへ戻る</button></div><div id="guardOCRPreview" class="guard-list"></div><div id="guardList" class="guard-list"></div>
+ <label style="margin-top12px">カメラ/画像から補助入力</label><input id="guardImage" type="file" accept="image/*" capture="environment"><label>画像内の文字を貼り付け（非対応時）</label><textarea id="guardOCRText" rows="4"></textarea> <div class="guard-actions"><button id="guardExtract">候補を確認</button><button id="guardSave">暗号化して保存</button><button id="guardLock" type="button" onclick="lockPersonalGuard()">ロック</button><button id="guardTOP">TOPへ戻る</button></div><div id="guardOCRPreview" class="guard-list"></div><div id="guardList" class="guard-list"></div>
  </div></div>`;
  bindGuard();
  renderGuardList();
 }
 function bindGuard(){
+ const unlock=$('guardUnlock');
+ if(unlock)unlock.onclick=unlockPersonalGuard;
  const lock=$('guardLock');
- if(lock)lock.onclick=()=>{guardKey=null;guardRecords=[];$('guardLocked').hidden=false;$('guardOpen').hidden=true;$('guardPass').value='';$('guardMsg').textContent='ロックしました'};
+ if(lock)lock.onclick=()=>{lockPersonalGuard()};
  ['guardLockTOP','guardTOP'].forEach(id=>{const b=$(id);if(b)b.onclick=()=>{location.href='../'}});
  const save=$('guardSave');
  if(save)save.onclick=async()=>{
@@ -226,6 +251,15 @@ function renderGuardList(){
 }
 function go(n){['1','2','3','4'].forEach(x=>{$('t'+x).className=x===n?'sel':'';$('v'+x).hidden=x!==n});({1:r1,2:r2,3:r3,4:r4})[n]()}
 ['1','2','3','4'].forEach(n=>$('t'+n).onclick=()=>go(n));
+document.addEventListener('click',async e=>{
+ const unlock=e.target.closest('#guardUnlock');
+ if(unlock){
+  await unlockPersonalGuard();
+  return;
+ }
+ const lock=e.target.closest('#guardLock');
+ if(lock){lockPersonalGuard()}
+});
 $('v1').addEventListener('change',e=>{const c=e.target.closest('[data-p]');if(!c)return;const o=load();if(c.checked)o.p[c.dataset.p]=Date.now();else delete o.p[c.dataset.p];save(o);const g=[...document.querySelectorAll('#v1 details')].findIndex(d=>d.open);location.hash='g='+Math.max(0,g);r1()});
 $('v2').addEventListener('change',e=>{const c=e.target.closest('[data-i]');if(!c)return;const[k,j]=c.dataset.i.split(':');const o=load();o.i[k]=o.i[k]||{};if(c.checked)o.i[k][j]=Date.now();else delete o.i[k][j];if(!o.since[k])o.since[k]=Date.now();save(o);r2()});
 $('v2').addEventListener('click',e=>{const k=e.target.closest('[data-k]');if(k){cur=k.dataset.k;mkCand();r2();return}
