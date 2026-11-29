@@ -493,13 +493,56 @@
     <a class="text-action" href="#today-learning"><strong>🎓 今日の学習</strong><span>iPhone防衛を設定しながら確認</span></a>
     <a class="text-action" href="#kagi-backup"><strong>💾 バックアップ</strong><span>KAGIの保存先・頻度を確認</span></a>
   </div>
+  <section class="guide-card" aria-label="音声コマンドと補助入力">
+    <h3>🎙 音声コマンド・補助入力</h3>
+    <p>iPhone Safariではマイク権限や音声認識が使えない場合があります。使えないときはボタン操作またはテキスト入力に切り替わります。</p>
+    <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="app-link" id="voice-start">🎙 音声で指示する</button>
+      <input id="voice-text" aria-label="音声コマンドまたはテキスト" placeholder="例：緊急フロー／バックアップ／iPhone防衛／検索 Amazon" style="flex:1;min-width:220px;min-height:44px">
+      <button type="button" class="app-link" id="voice-run">実行</button>
+    </div>
+    <div id="voice-status" class="progress-line" role="status">対応：金庫を開く／緊急対応／バックアップ／iPhone防衛／検索 キーワード</div>
+  </section>
+
+  <section class="guide-card" aria-label="スクリーンショットからの登録候補">
+    <h3>📷 スクリーンショットから登録候補を作る</h3>
+    <p>画像とテキストは端末内だけで処理します。ブラウザのOCRが利用できない場合は、スクリーンショットに見える文字を貼り付けて候補を確認してください。</p>
+    <input id="password-shot" type="file" accept="image/*" capture="environment" style="min-height:44px">
+    <textarea id="password-shot-text" rows="4" placeholder="スクリーンショット内の文字を貼り付け（例：サイト Amazon ID you@example.com パスワード 候補文字列 URL https://...）" style="width:100%;margin-top:8px"></textarea>
+    <button type="button" class="app-link" id="password-shot-extract" style="margin-top:8px">候補を確認</button>
+    <div id="password-shot-preview" class="guide-grid" style="margin-top:10px"></div>
+  </section>
+
+  <section class="guide-card" aria-label="ネミ語秘匿用語レイヤー">
+    <h3>🧬 ネミ語秘匿用語レイヤー</h3>
+    <p>ネミ語は難読化・略記・思考ラベルの層です。暗号方式ではありません。秘密やパスワードの保護はKAGI（AES-GCM）へ委ねます。公開済みの旧語彙は採用せず、新しい置換表を用途ごとに切り替えます。</p>
+    <div class="guide-grid">
+      <div>
+        <label>置換表プロファイル<input id="nemi-profile" autocomplete="off" value="private-v2" maxlength="40"></label>
+        <label>元の用語<input id="nemi-real" autocomplete="off" placeholder="秘密語を平文で入力しない運用推奨"></label>
+        <label>置換コード<input id="nemi-code" autocomplete="off" placeholder="例：NM01"></label>
+        <label>パスコード<input id="nemi-pass" type="password" autocomplete="off" minlength="8"></label>
+        <label>新パスコード（再暗号化時のみ）<input id="nemi-new-pass" type="password" autocomplete="off" minlength="8"></label>
+        <button type="button" class="app-link" id="nemi-save">置換表を暗号化保存</button>
+        <button type="button" class="app-link" id="nemi-reencrypt" style="margin-top:8px">パスコード変更で再暗号化</button>
+      </div>
+      <div>
+        <label>置換・テスト文<textarea id="nemi-text" rows="4" placeholder="置換対象の文章"></textarea></label>
+        <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="app-link" id="nemi-mask">置換する</button>
+          <button type="button" class="app-link" id="nemi-unmask">逆置換する</button>
+        </div>
+        <div id="nemi-status" class="progress-line" role="status">ロック中／未登録</div>
+      </div>
+    </div>
+  </section>
 
   <section id="kagi-backup" class="guide-grid" aria-label="KAGIバックアップガイド">
     <div class="guide-card">
       <h3>💾 KAGIバックアップ保存ガイド</h3>
       <p><b>推奨頻度：</b>項目を追加・編集・削除した直後に保存。最低でも週1回。</p>
       <ol>
-        <li><b>1 iPhone：</b><span>「ファイルに保存」→ iCloud Drive/KAGI-Backup/</span></li>
+        <li><b>1 iPhone：</b><span>「ファイルに保存」→ iCloud Drive/KAGI-BACKUP/</span></li>
         <li><b>2 別媒体：</b><span>暗号化済みJSONをPC・USB・別クラウドにも二重保管</span></li>
       </ol>
       <p>暗号化済みJSONはマスターパスワードなしでは開けません。マスターパスワードは紙や別の管理手段で保管し、バックアップと同じ場所に平文で置かないでください。</p>
@@ -509,9 +552,48 @@
       <h3>✅ バックアップ確認</h3>
       <div id="backup-check-progress" class="progress-line">完了 0 / 4</div>
       <label class="check-row"><input type="checkbox" data-check="backup" value="save">暗号化バックアップを保存した</label>
-      <label class="check-row"><input type="checkbox" data-check="backup" value="icloud">iCloud Drive/KAGI-Backup/に置いた</label>
+      <label class="check-row"><input type="checkbox" data-check="backup" value="icloud">iCloud Drive/KAGI-BACKUP/に置いた</label>
       <label class="check-row"><input type="checkbox" data-check="backup" value="second">別媒体にも同じファイルを保管した</label>
       <label class="check-row"><input type="checkbox" data-check="backup" value="master">マスターパスワードはバックアップと別管理にした</label>
+    </div>
+  </section>
+
+  <section class="guide-grid" aria-label="状況別の意思決定フロー">
+    <div class="guide-card">
+      <h3>不審なログイン通知・フィッシング疑い</h3>
+      <ol>
+        <li><b>今すぐ：</b>リンクを開かず、別の端末で公式アプリ／ブックマークからアカウントを開く。</li>
+        <li><b>通知は公式？</b> YES→最近の端末・セッションを確認し、不明なら強制サインアウト。</li>
+        <li><b>NO／リンクを開いた／情報を入力した：</b>端末を機内モードにして、別端末からパスワードと2FAを変更。</li>
+      </ol>
+      <p><b>次善策：</b>メインメール、Apple/Google、携帯キャリアの順で保護。被害履歴を時系列で保存し、カード・銀行窓口へ連絡。</p>
+    </div>
+    <div class="guide-card">
+      <h3>紛失・盗難・ロック／生体認証トラブル</h3>
+      <ol>
+        <li><b>今すぐ：</b>紛失モード、所在追跡、リモートロックを公式サイトまたは別端末から実行。</li>
+        <li><b>端末が見つかる？</b> YES→Face ID/Touch IDとパスコードを確認し、Apple Accountから信頼セッションを見直す。</li>
+        <li><b>NO：</b>端末とエスクロー情報を持つ窓口へ連絡し、エリア外からのサインインを遮断。</li>
+      </ol>
+      <p><b>次善策：</b>Face ID設定が失敗しても復旧キーや信頼済み連絡先を別端末で使用。生体認証の復旧にループする場合はキャリア／Appleサポートへ。</p>
+    </div>
+    <div class="guide-card">
+      <h3>クラウド同期エラー／バックアップが見つからない</h3>
+      <ol>
+        <li><b>今すぐ：</b>変更をローカル保存し、クラウドへ上書きしない。</li>
+        <li><b>クラウドと端末の件数は一致？</b> NO→バックアップを作り、差分を確認してから少ない側へ上書きしない。</li>
+        <li><b>ファイルはある？</b> YES→iCloud Drive/KAGI-BACKUP/から最新世代を選ぶ。NO→PC/USB/別クラウドの控えを確認。</li>
+      </ol>
+      <p><b>次善策：</b>ネットワーク切替・ログイン再認証・別端末からのダウンロードを試す。復号できない場合はマスターパスワードを確認し、推測で上書きしない。</p>
+    </div>
+    <div class="guide-card">
+      <h3>マスターパスワードを忘れたとき</h3>
+      <ol>
+        <li><b>今すぐ：</b>復元操作をしないで、記録・紙・パスワードマネージャーの別管理場所を確認。</li>
+        <li><b>バックアップの復号に成功？</b> YES→新しいマスターパスワードへ移行し直後にバックアップを作り直す。</li>
+        <li><b>NO：</b>暗号文は復号不能として扱い、アカウントごとに個別再設定し、旧金庫を移行しない。</li>
+      </ol>
+      <p><b>次善策：</b>パスワードを推測で総当たりしない。クラウド同期や旧金庫の別コピーを確認し、復旧に失敗した場合は被害のない範囲で再構築する。</p>
     </div>
   </section>
 
@@ -895,8 +977,238 @@ function renderLeakShield(){
    +'<div class="app-desc">最後に更新：'+new Date(h.t).toLocaleDateString('ja-JP')+'（'+(days===0?'今日':days+'日前')+'）'+(topOk?' ✓ 最優先は完了':' ⚠ ★最優先がまだ残っています')+'</div>'
    +'<a class="app-link" href="./leak-shield/" target="_blank">→ 続きをやる</a>';
 }
+const NemiCore = (() => {
+  const STORAGE_KEY = 'sh_nemi_secret_table_v1';
+  const profileKey = (profile) => {
+    const safe = String(profile || 'private-v2').replace(/[^a-zA-Z0-9_-]/g, '').slice(0,40) || 'private-v2';
+    return STORAGE_KEY + '_' + safe;
+  };
+  const encoder = new TextEncoder();
+  const decoder = new TextDecoder();
+  const toB64 = (bytes) => btoa(String.fromCharCode(...bytes));
+  const fromB64 = (value) => Uint8Array.from(atob(value), c => c.charCodeAt(0));
+
+  function validateTable(table) {
+    if (!Array.isArray(table) || table.length === 0) throw new Error('置換表がありません');
+    const words = new Set();
+    const codes = new Set();
+    for (const row of table) {
+      if (!row || typeof row.real !== 'string' || typeof row.code !== 'string') throw new Error('置換表の行が不完全です');
+      const real = row.real.trim();
+      const code = row.code.trim();
+      if (!real || !/^NM[0-9]{2,4}$/.test(code)) throw new Error('置換語またはコードが不正です');
+      const realKey = real.toLowerCase();
+      if (words.has(realKey) || codes.has(code)) throw new Error('置換表で衝突が見つかりました');
+      words.add(realKey); codes.add(code);
+    }
+    return table;
+  }
+  function mask(text, table) {
+    validateTable(table);
+    let out = String(text);
+    [...table].sort((a,b) => b.real.length-a.real.length).forEach(row => {
+      if (!out.toLowerCase().includes(row.real.toLowerCase())) return;
+      const re = new RegExp(row.real.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+      out = out.replace(re, row.code);
+    });
+    return out;
+  }
+  function unmask(text, table) {
+    validateTable(table);
+    let out = String(text);
+    [...table].sort((a,b) => b.code.length-a.code.length).forEach(row => {
+      out = out.split(row.code).join(row.real);
+    });
+    return out;
+  }
+  async function derive(passcode, salt, iterations = 600000) {
+    const base = await crypto.subtle.importKey('raw', encoder.encode(passcode), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations,hash:'SHA-256'}, base, {name:'AES-GCM',length:256}, false, ['encrypt','decrypt']);
+  }
+  async function encryptTable(table, passcode) {
+    validateTable(table);
+    if (!passcode || passcode.length < 8) throw new Error('パスコードは8文字以上にしてください');
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await derive(passcode, salt);
+    const ct = await crypto.subtle.encrypt({name:'AES-GCM',iv}, key, encoder.encode(JSON.stringify(table)));
+    return {v:1,kdf:'PBKDF2-HMAC-SHA256',iterations:600000,cipher:'AES-256-GCM',salt:toB64(salt),iv:toB64(iv),ct:toB64(new Uint8Array(ct))};
+  }
+  async function decryptTable(envelope, passcode) {
+    if (!envelope || envelope.v !== 1 || envelope.kdf !== 'PBKDF2-HMAC-SHA256' || envelope.cipher !== 'AES-256-GCM') throw new Error('ネミ語の保存形式が不正です');
+    const key = await derive(passcode, fromB64(envelope.salt), envelope.iterations || 600000);
+    let clear;
+    try { clear = await crypto.subtle.decrypt({name:'AES-GCM',iv:fromB64(envelope.iv)}, key, fromB64(envelope.ct)); }
+    catch (_) { throw new Error('パスコードが違います'); }
+    let table;
+    try { table = JSON.parse(decoder.decode(clear)); } catch (_) { throw new Error('置換表を復号できませんでした'); }
+    return validateTable(table);
+  }
+  async function reencryptTable(envelope, oldPasscode, newPasscode) {
+    const table = await decryptTable(envelope, oldPasscode);
+    return encryptTable(table, newPasscode);
+  }
+  function saveEncrypted(envelope, profile = 'private-v2') { localStorage.setItem(profileKey(profile), JSON.stringify(envelope)); }
+  function loadEncrypted(profile = 'private-v2') { try { return JSON.parse(localStorage.getItem(profileKey(profile)) || 'null'); } catch (_) { return null; } }
+
+  return Object.freeze({STORAGE_KEY,profileKey,validateTable,mask,unmask,encryptTable,decryptTable,reencryptTable,saveEncrypted,loadEncrypted});
+})();
+if (typeof window !== 'undefined') window.NemiCore = NemiCore;
+
+function executeVoiceCommand(raw) {
+  const text = String(raw || '').trim();
+  const status = document.getElementById('voice-status');
+  if (!text) { if (status) status.textContent = 'テキストを入力してください。'; return; }
+  if (/^(金庫を開く|KAGIを開く)$/i.test(text)) { window.open('https://kagi-web.pages.dev/', '_blank', 'noopener'); if (status) status.textContent='メイン金庫を開きました。'; return; }
+  if (/緊急/.test(text)) { location.hash='emergency'; if (status) status.textContent='緊急対応フローへ移動しました。'; return; }
+  if (/バックアップ/.test(text)) { location.hash='kagi-backup'; if (status) status.textContent='バックアップ案内へ移動しました。'; return; }
+  if (/iPhone防衛|Apple設定/.test(text)) { location.hash='today-learning'; if (status) status.textContent='iPhone × Apple防衛へ移動しました。'; return; }
+  const search = text.match(/^検索(?:\s+)(.+)$/);
+  if (search) { const input=document.querySelector('#q'); if (input) { input.focus(); input.value=search[1]; input.dispatchEvent(new Event('input',{bubbles:true})); } if(status)status.textContent='検索語を入力欄へセットしました。'; return; }
+  if(status) status.textContent='対応するコマンドを認識できませんでした。ボタンまたはテキストから選んでください。';
+}
+
 window.addEventListener('secbridge:vault_health_updated',renderVaultHealth);
 document.addEventListener('DOMContentLoaded', () => {
+  const voiceText = document.getElementById('voice-text');
+  const voiceRun = document.getElementById('voice-run');
+  if (voiceRun) voiceRun.addEventListener('click', () => executeVoiceCommand(voiceText?.value));
+  const VoiceRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const voiceStart = document.getElementById('voice-start');
+  const voiceStatus = document.getElementById('voice-status');
+  if (voiceStart) voiceStart.addEventListener('click', () => {
+    if (!VoiceRecognition) { if (voiceStatus) voiceStatus.textContent='このブラウザは音声認識に対応していません。テキスト欄かボタン操作を使ってください。'; if (voiceText) voiceText.focus(); return; }
+    try {
+      const recognition = new VoiceRecognition();
+      recognition.lang='ja-JP'; recognition.interimResults=false; recognition.maxAlternatives=1;
+      recognition.onstart=()=>{if(voiceStatus)voiceStatus.textContent='聞き取り中です。短く話してください。';};
+      recognition.onresult=(event)=>{const text=event.results[0][0].transcript;if(voiceText)voiceText.value=text;executeVoiceCommand(text);};
+      recognition.onerror=(event)=>{if(voiceStatus)voiceStatus.textContent=`音声認識を使えません（${event.error}）。テキスト欄かボタン操作へ切り替えてください。`;if(voiceText)voiceText.focus();};
+      recognition.start();
+    } catch (_) { if(voiceStatus)voiceStatus.textContent='音声認識を開始できませんでした。テキスト欄かボタン操作へ切り替えてください。'; }
+  });
+
+  const shotInput = document.getElementById('password-shot');
+  const shotText = document.getElementById('password-shot-text');
+  if (shotInput) shotInput.addEventListener('change', async () => {
+    const file = shotInput.files?.[0];
+    const preview = document.getElementById('password-shot-preview');
+    if (!file || !preview) return;
+    preview.innerHTML='<div class="guide-card">画像を選択しました。自動OCRが利用できない場合は、画面内の文字を下欄へ貼り付けてください。</div>';
+    if (window.TextDetector) {
+      try {
+        const bitmap = await createImageBitmap(file);
+        const detector = new TextDetector();
+        const blocks = await detector.detect(bitmap);
+        const text = blocks.map(block => block.rawValue || '').join('\n');
+        if (shotText) shotText.value=text;
+        preview.innerHTML='<div class="guide-card">端末内で文字候補を読みました。抽出結果を確認して保存してください。</div>';
+      } catch (_) {}
+    }
+  });
+  const shotExtract = document.getElementById('password-shot-extract');
+  if (shotExtract) shotExtract.addEventListener('click', () => {
+    const text=String(shotText?.value||'');
+    const preview=document.getElementById('password-shot-preview');
+    if (!preview) return;
+    if (!text.trim()) { preview.innerHTML='<div class="guide-card">スクリーンショットの文字を貼り付けるか、画像を選択してください。</div>'; return; }
+    const email=(text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i)||[])[0]||'';
+    const url=(text.match(/https?:\/\/[^\s]+/i)||[])[0]||'';
+    const pwLabel=text.match(/(?:パスワード|password|pass)[^\S\r\n]*[:：]?\s*([^\s\n]+)/i);
+    const password=pwLabel?.[1]||'';
+    const lines=text.split(/\r?\n/).map(v=>v.trim()).filter(Boolean);
+    const service=email?email.split('@')[1]?.split('.')[0]||'':(url?(() => {try{return new URL(url).hostname}catch(_){return ''}})():lines[0]||'');
+    const escCandidate=(value)=>String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    preview.innerHTML=[
+      '<div class="guide-card"><h3>抽出候補（保存前に修正）</h3>',
+      `<label class="check-row">サービス名 <input id="shot-service" value="${escCandidate(service)}" style="margin-left:8px"></label>`,
+      `<label class="check-row">ユーザーID <input id="shot-user" value="${escCandidate(email)}" style="margin-left:8px"></label>`,
+      `<label class="check-row">パスワード候補 <input id="shot-password" type="password" value="${escCandidate(password)}" style="margin-left:8px"></label>`,
+      `<label class="check-row">URL <input id="shot-url" value="${escCandidate(url)}" style="margin-left:8px"></label>`,
+      '<button type="button" class="app-link" id="shot-copy-kagi" style="margin-right:8px">KAGI登録内容をコピー</button>',
+      '<a class="app-link" href="https://kagi-web.pages.dev/" target="_blank" rel="noopener">修正後にKAGIへ登録</a>',
+      '</div>'
+    ].join('');
+    document.getElementById('shot-copy-kagi')?.addEventListener('click', async () => {
+      const payload = {
+        service: document.getElementById('shot-service')?.value || '',
+        username: document.getElementById('shot-user')?.value || '',
+        password: document.getElementById('shot-password')?.value || '',
+        url: document.getElementById('shot-url')?.value || ''
+      };
+      try {
+        await navigator.clipboard.writeText(JSON.stringify(payload));
+        preview.querySelector('.guide-card')?.insertAdjacentHTML('beforeend','<div class="progress-line">修正済み内容を端末のクリップボードへコピーしました。共有しないよう注意してください。</div>');
+      } catch (_) {
+        preview.querySelector('.guide-card')?.insertAdjacentHTML('beforeend','<div class="progress-line">コピーできません。各項目を手動でKAGIへ入力してください。</div>');
+      }
+    });
+  });
+  let nemiTable = null;
+  const nemiStatus = document.getElementById('nemi-status');
+  const profileInput = document.getElementById('nemi-profile');
+  const nemiProfile = () => String(profileInput?.value || 'private-v2').trim() || 'private-v2';
+  const envelope = NemiCore.loadEncrypted(nemiProfile());
+  if (envelope) nemiStatus.textContent = '暗号化済み。パスコードで解除が必要です。';
+
+  document.getElementById('nemi-save')?.addEventListener('click', async () => {
+    try {
+      const real = document.getElementById('nemi-real')?.value.trim();
+      const code = document.getElementById('nemi-code')?.value.trim();
+      const pass = document.getElementById('nemi-pass')?.value;
+      if (!real || !code) throw new Error('元の用語と置換コードを入力してください');
+      const next = nemiTable ? [...nemiTable] : [];
+      next.push({real,code});
+      NemiCore.validateTable(next);
+      const encrypted = await NemiCore.encryptTable(next, pass);
+      NemiCore.saveEncrypted(encrypted, nemiProfile());
+      nemiTable = next;
+      document.getElementById('nemi-real').value='';
+      document.getElementById('nemi-code').value='';
+      document.getElementById('nemi-pass').value='';
+      nemiStatus.textContent='置換表を暗号化保存しました。平文は保存していません。';
+    } catch (error) { nemiStatus.textContent=error.message || '保存に失敗しました'; }
+  });
+  document.getElementById('nemi-reencrypt')?.addEventListener('click', async () => {
+    try {
+      const oldPass = document.getElementById('nemi-pass')?.value;
+      const newPass = document.getElementById('nemi-new-pass')?.value;
+      const enc = NemiCore.loadEncrypted(nemiProfile());
+      if (!enc) throw new Error('置換表がありません');
+      if (!newPass || newPass.length < 8) throw new Error('新パスコードは8文字以上にしてください');
+      const renewed = await NemiCore.reencryptTable(enc, oldPass, newPass);
+      NemiCore.saveEncrypted(renewed, nemiProfile());
+      document.getElementById('nemi-pass').value='';
+      document.getElementById('nemi-new-pass').value='';
+      nemiTable = null;
+      nemiStatus.textContent='置換表を新パスコードで再暗号化しました。';
+    } catch (error) { nemiStatus.textContent=error.message || '再暗号化に失敗しました'; }
+  });
+  document.getElementById('nemi-mask')?.addEventListener('click', async () => {
+    try {
+      if (!nemiTable) {
+        const enc = NemiCore.loadEncrypted(nemiProfile());
+        if (!enc) throw new Error('置換表がありません');
+        const pass = document.getElementById('nemi-pass')?.value;
+        nemiTable = await NemiCore.decryptTable(enc, pass);
+      }
+      document.getElementById('nemi-text').value = NemiCore.mask(document.getElementById('nemi-text').value, nemiTable);
+      nemiStatus.textContent='置換しました。';
+    } catch (error) { nemiStatus.textContent=error.message || '置換に失敗しました'; }
+  });
+  document.getElementById('nemi-unmask')?.addEventListener('click', async () => {
+    try {
+      if (!nemiTable) {
+        const enc = NemiCore.loadEncrypted(nemiProfile());
+        if (!enc) throw new Error('置換表がありません');
+        const pass = document.getElementById('nemi-pass')?.value;
+        nemiTable = await NemiCore.decryptTable(enc, pass);
+      }
+      document.getElementById('nemi-text').value = NemiCore.unmask(document.getElementById('nemi-text').value, nemiTable);
+      nemiStatus.textContent='元に戻しました。';
+    } catch (error) { nemiStatus.textContent=error.message || '逆置換に失敗しました'; }
+  });
+
   const checklistDefs = {
     backup: { key: 'sh_check_backup_v1', progress: 'backup-check-progress' },
     emergency: { key: 'sh_check_emergency_v1', progress: 'emergency-progress' },
