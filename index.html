@@ -740,6 +740,10 @@
   <div class="section-title">スキル進捗 (whitehacker-lab → bridge)</div>
   <div class="skill-grid" id="skill-grid"></div>
 
+  <!-- EXERCISES (ai-hub) -->
+  <div class="section-title">演習の進み具合 (ai-hub)</div>
+  <div class="skill-grid" id="ex-grid"></div>
+
   <!-- UNLOCKS -->
   <div class="section-title">crypto-vault アンロック状況</div>
   <div class="unlock-grid" id="unlock-grid"></div>
@@ -818,6 +822,23 @@ function openLab() {
 }
 
 // ─── メイン描画 ───────────────────────────────────────────────
+function renderExercises() {
+  var g = document.getElementById('ex-grid'); if (!g) return;
+  var ex = {}; try { ex = JSON.parse(localStorage.getItem('secbridge_exercises') || '{}') || {}; } catch (e) { ex = {}; }
+  var NAMES = [
+    ['E1','夜中の失敗ログオンを追う'],
+    ['E2','居座りの痕跡を探す'],
+    ['E3','SSHの失敗を調べる'],
+    ['E4','「つながらない」を切り分ける'],
+    ['E5','記録して、報告する'],
+    ['E6','同じ集計を3つの方法で']
+  ];
+  g.innerHTML = NAMES.map(function (n) {
+    var x = ex[n[0]] || {}, d = Number(x.done) || 0, t = Number(x.total) || 0, ok = t > 0 && d >= t;
+    return '<div class="skill-item"><div class="skill-header"><span class="skill-name">' + n[0] + ' ' + n[1] + '</span><span class="skill-badge ' + (ok ? 'badge-done' : 'badge-lock') + '">' + (ok ? '\u2705 \u5b8c\u4e86' : (d > 0 ? d + ' / ' + t : '\u672a\u7740\u624b')) + '</span></div><div class="bar-track"><div class="bar-fill" style="width:' + (t ? Math.min(100, Math.round(d * 100 / t)) : 0) + '%"></div></div></div>';
+  }).join('') + '<a class="app-link" href="../ai-hub/docs/exercises.html" style="grid-column:1/-1;text-align:center;text-decoration:none">\u2192 \u6f14\u7fd2\u3092\u958b\u304f\uff08ai-hub\uff09</a>';
+}
+
 function renderAll() {
   const bridge   = typeof SecBridge !== 'undefined' ? SecBridge : null;
   const labState = getLS('whitehacker_lab_state');
@@ -895,6 +916,7 @@ function renderAll() {
       </div>`;
   }).join('');
 
+  renderExercises();
   // イベントログ
   const logEl = document.getElementById('event-log');
   if (!events.length) {
