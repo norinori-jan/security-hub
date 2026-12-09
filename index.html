@@ -979,6 +979,27 @@ function sendToQuickRef() {
   catch(e) { alert('送信失敗: '+e.message); }
 }
 
+/* exercises: full list E1-E9 (replaces the shorter earlier definition) */
+function renderExercises() {
+  var g = document.getElementById('ex-grid'); if (!g) return;
+  var ex = {}; try { ex = JSON.parse(localStorage.getItem('secbridge_exercises') || '{}') || {}; } catch (e) { ex = {}; }
+  var NAMES = [
+    ['E1','夜中の失敗ログオンを追う'],
+    ['E2','居座りの痕跡を探す'],
+    ['E3','SSHの失敗を調べる'],
+    ['E4','「つながらない」を切り分ける'],
+    ['E5','記録して、報告する'],
+    ['E6','同じ集計を3つの方法で'],
+    ['E7','コンテナが落ち続ける'],
+    ['E8','クラウドで誰が何を変えたか'],
+    ['E9','ネットワーク機器のログを読む']
+  ];
+  g.innerHTML = NAMES.map(function (n) {
+    var x = ex[n[0]] || {}, d = Number(x.done) || 0, t = Number(x.total) || 0, ok = t > 0 && d >= t;
+    return '<div class="skill-item"><div class="skill-header"><span class="skill-name">' + n[0] + ' ' + n[1] + '</span><span class="skill-badge ' + (ok ? 'badge-done' : 'badge-lock') + '">' + (ok ? '\u2705 \u5b8c\u4e86' : (d > 0 ? d + ' / ' + t : '\u672a\u7740\u624b')) + '</span></div><div class="bar-track"><div class="bar-fill" style="width:' + (t ? Math.min(100, Math.round(d * 100 / t)) : 0) + '%"></div></div></div>';
+  }).join('') + '<a class="app-link" href="../ai-hub/docs/exercises.html" style="grid-column:1/-1;text-align:center;text-decoration:none">\u2192 \u6f14\u7fd2\u3092\u958b\u304f\uff08ai-hub\uff09</a>';
+}
+
 function renderVaultHealth(){
   const el=document.getElementById('vault-health');if(!el)return;
   let h=null;try{h=JSON.parse(localStorage.getItem('secbridge_vault_health')||'null')}catch(e){}
